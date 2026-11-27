@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Форма обратной связи и связи с нами">
+  <title>Форма обратной связи</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #20242b;
+      background: #f4f6f8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 28px 16px;
+    }
+    .form-card {
+      width: min(100%, 560px);
+      padding: 36px;
+      background: #fff;
+      border: 1px solid #e7eaf0;
+      border-radius: 18px;
+      box-shadow: 0 12px 36px rgba(25, 35, 50, .07);
+    }
+    h1 { margin: 0 0 8px; font-size: 28px; }
+    .intro { margin: 0 0 28px; color: #687180; line-height: 1.6; }
+    .field { margin-bottom: 18px; }
+    label { display: block; margin-bottom: 7px; font-size: 14px; font-weight: 600; }
+    input, textarea {
+      display: block;
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #d8dde5;
+      border-radius: 9px;
+      background: #fff;
+      color: inherit;
+      font: inherit;
+      outline: none;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    input:focus, textarea:focus {
+      border-color: #536dfe;
+      box-shadow: 0 0 0 3px rgba(83, 109, 254, .12);
+    }
+    textarea { min-height: 150px; resize: vertical; }
+    button {
+      width: 100%;
+      padding: 13px 18px;
+      border: 0;
+      border-radius: 9px;
+      background: #273bce;
+      color: #fff;
+      font: inherit;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    button:hover { background: #1f30ae; }
+    button:disabled { opacity: .65; cursor: wait; }
+    #form-status { min-height: 24px; margin: 14px 0 0; font-size: 14px; line-height: 1.5; }
+    .success { color: #187548; }
+    .error { color: #b42318; }
+    .required-note { margin: 16px 0 0; color: #7a8492; font-size: 12px; }
+    @media (max-width: 480px) { .form-card { padding: 26px 20px; } h1 { font-size: 24px; } }
+  </style>
+</head>
+<body>
+  <main class="form-card">
+    <h1>Форма обратной связи</h1>
+    <p class="intro">Заполните форму и отправьте её. После отправки ваше сообщение будет доставлено на указанный вами адрес электронной почты с помощью EmailJS.</p>
+
+    <form id="myform">
+      <div class="field">
+        <label for="name">Имя *</label>
+        <input id="name" name="name" type="text" autocomplete="name" placeholder="Введите ваше имя" required>
+      </div>
+
+      <div class="field">
+        <label for="email">Электронная почта *</label>
+        <input id="email" name="email" type="email" autocomplete="email" placeholder="name@example.com" required>
+      </div>
+
+      <div class="field">
+        <label for="subject">Тема *</label>
+        <input id="subject" name="subject" type="text" placeholder="Укажите тему сообщения" required>
+      </div>
+
+      <div class="field">
+        <label for="message">Текст сообщения *</label>
+        <textarea id="message" name="message" placeholder="Напишите ваше сообщение…" required></textarea>
+      </div>
+
+      <button id="submit-button" type="submit">Отправить</button>
+      <p id="form-status" role="status" aria-live="polite"></p>
+      <p class="required-note">* Обязательное поле</p>
+    </form>
+  </main>
+
+  <!-- EmailJS Browser SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script>
+    // 1. Найдите Public Key в разделе Account на сайте EmailJS и замените значение ниже.
+    const EMAILJS_PUBLIC_KEY = "YOUR_EMAILJS_PUBLIC_KEY";
+
+    // 2. Укажите Service ID из раздела Email Services в EmailJS.
+    const EMAILJS_SERVICE_ID = "YOUR_EMAILJS_SERVICE_ID";
+
+    // 3. Укажите Template ID из раздела Email Templates в EmailJS.
+    const EMAILJS_TEMPLATE_ID = "YOUR_EMAILJS_TEMPLATE_ID";
+
+    emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+
+    const form = document.getElementById("myform");
+    const submitButton = document.getElementById("submit-button");
+    const statusMessage = document.getElementById("form-status");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      statusMessage.textContent = "Отправка… Пожалуйста, подождите.";
+      statusMessage.className = "";
+      submitButton.disabled = true;
+
+      try {
+        await emailjs.sendForm(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, form);
+        statusMessage.textContent = "Сообщение успешно отправлено! Спасибо за ваш отзыв.";
+        statusMessage.className = "success";
+        form.reset();
+      } catch (error) {
+        console.error("Ошибка EmailJS:", error);
+        statusMessage.textContent = "Не удалось отправить сообщение. Проверьте настройки EmailJS и попробуйте ещё раз.";
+        statusMessage.className = "error";
+      } finally {
+        submitButton.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
